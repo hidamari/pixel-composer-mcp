@@ -62,12 +62,14 @@ def inspect_project(path: str | None = None) -> dict:
 
 
 def _edit(path: str | None, reload: bool, fn) -> dict:
-    """Apply fn(Project) to the file. For the open project, save the app first (so unsaved
-    in-app changes survive) and reload afterwards (so the app sees the edit)."""
+    """Edit the .pxc file directly and reload it when requested.
+
+    Do not force an app-side SAVE before file edits: in attached sessions it can open an
+    interactive dialog and block the MCP call. Pixel Composer handles any unsaved-state
+    prompt when the edited project is reloaded.
+    """
     target = Path(path).resolve() if path else inst.project
     is_open = target is not None and inst.project is not None and target == inst.project.resolve()
-    if is_open:
-        inst.save()
     proj = _project(str(target) if target else None)
     change = fn(proj)
     proj.save()
